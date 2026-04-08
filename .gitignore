@@ -47,3 +47,15 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# PyInstaller build output
+zczj-desktop/dist/
+zczj-desktop/build/
+
+# Sensitive config (contains DB passwords)
+zczj-desktop/config.ini

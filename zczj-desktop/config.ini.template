@@ -1,0 +1,13 @@
+[admin]
+password = admin123
+
+[dest_db]
+host = 127.0.0.1
+port = 1433
+database = zczj_db
+username = sa
+password = YOUR_PASSWORD_HERE
+driver = ODBC Driver 17 for SQL Server
+
+[source_db_count]
+count = 0
