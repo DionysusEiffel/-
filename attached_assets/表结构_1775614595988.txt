@@ -1,0 +1,361 @@
+--存数表
+create table zczj_n_zy_1
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_10
+(
+	inpatient_no varchar(12) not null,
+	name varchar(32),
+	charge_code varchar(6),
+	charge_name varchar(60),
+	ward_name varchar(40),
+	dept_name varchar(40),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	charge_code_b varchar(6),
+	charge_name_b varchar(60),
+	gen_time varchar(20),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null,
+	price decimal(18,2),
+	charge_amount_b decimal(18,2),
+	charge_fee_b decimal(18,2),
+	price_b decimal(18,2)
+)
+go
+
+create table zczj_n_zy_11
+(
+	inpatient_no varchar(12) not null,
+	name varchar(32),
+	charge_code varchar(6),
+	charge_name varchar(60),
+	ward_name varchar(40),
+	dept_name varchar(40),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	charge_code_new varchar(10),
+	charge_name_b varchar(30),
+	gen_time varchar(20),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null,
+	price decimal(18,2),
+	charge_amount_b decimal(18,2),
+	charge_fee_b decimal(18,2),
+	price_b decimal(18,2)
+)
+go
+
+create table zczj_n_zy_12
+(
+	inpatient_no varchar(12) not null,
+	name varchar(32),
+	charge_code varchar(6),
+	charge_name varchar(60),
+	ward_name varchar(40),
+	dept_name varchar(40),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	charge_code_b varchar(6),
+	charge_name_b varchar(60),
+	gen_time varchar(20),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null,
+	price decimal(18,2),
+	charge_amount_b decimal(18,2),
+	charge_fee_b decimal(18,2),
+	price_b decimal(18,2)
+)
+go
+
+create table zczj_n_zy_13
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	dis_date varchar(20),
+	id int not null
+)
+go
+
+create table zczj_n_zy_14
+(
+	inpatient_no varchar(12) not null,
+	name varchar(32),
+	charge_code varchar(6),
+	charge_name varchar(60),
+	ward_name varchar(40),
+	dept_name varchar(40),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	charge_code_b varchar(6),
+	charge_name_b varchar(60),
+	gen_time varchar(20),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null,
+	price decimal(18,2),
+	charge_amount_b decimal(18,2),
+	charge_fee_b decimal(18,2),
+	price_b decimal(18,2)
+)
+go
+
+create table zczj_n_zy_15
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_16
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_17
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_19
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_2
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	age int,
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_20
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_3
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_count int,
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_4
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	gen_time varchar(20),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_5
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	dis_date varchar(20),
+	id int not null
+)
+go
+
+create table zczj_n_zy_6
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	dis_date varchar(20),
+	id int not null
+)
+go
+
+create table zczj_n_zy_7
+(
+	inpatient_no varchar(12) not null,
+	ward_name varchar(40),
+	charge_code varchar(6),
+	name varchar(100),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null
+)
+go
+
+create table zczj_n_zy_8
+(
+	inpatient_no varchar(12) not null,
+	name varchar(32),
+	charge_code varchar(6),
+	charge_name varchar(60),
+	ward_name varchar(40),
+	dept_name varchar(40),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	charge_code_b varchar(6),
+	charge_name_b varchar(60),
+	gen_time varchar(20),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null,
+	price decimal(18,2),
+	charge_amount_b decimal(18,2),
+	charge_fee_b decimal(18,2),
+	price_b decimal(18,2)
+)
+go
+
+create table zczj_n_zy_9
+(
+	inpatient_no varchar(12) not null,
+	name varchar(32),
+	charge_code varchar(6),
+	charge_name varchar(60),
+	ward_name varchar(40),
+	dept_name varchar(40),
+	charge_amount decimal(18,2),
+	charge_fee decimal(18,2),
+	charge_code_b varchar(6),
+	charge_name_b varchar(60),
+	gen_time varchar(20),
+	dl_name varchar(100),
+	responce_type varchar(2),
+	id int not null,
+	price decimal(18,2),
+	charge_amount_b decimal(18,2),
+	charge_fee_b decimal(18,2),
+	price_b decimal(18,2)
+)
+go
+
+--运行规则表
+create table zczj_rule_base
+(
+	id int not null
+		constraint PK__zczj_rul__3213E83FCDB15D0A
+			primary key,
+	ltype nvarchar(100) not null,
+	itype nvarchar(100),
+	flag nvarchar(2) not null,
+	codeA nvarchar(500),
+	nameA nvarchar(500),
+	codeB nvarchar(500),
+	nameB nvarchar(500),
+	num int,
+	dept_code nvarchar(7)
+)
+go
+
+--运行结果表
+create table zczj_rule_result
+(
+	id int not null,
+	em_s datetime,--取数开始时间
+	em_e datetime,--取数结束时间
+	cc decimal(18),--运行结果数量
+	create_time datetime default getdate(),
+	flag varchar(2)
+)
+go
+
