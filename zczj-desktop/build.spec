@@ -7,7 +7,9 @@ a = Analysis(
     ['main.py'],
     pathex=[os.path.abspath('.')],
     binaries=[],
-    datas=[('config.ini', '.')],
+    datas=[
+        ('config.ini.template', '.'),
+    ],
     hiddenimports=[
         'PyQt6',
         'PyQt6.QtWidgets',
@@ -18,6 +20,10 @@ a = Analysis(
         'pypinyin',
         'pypinyin.phrases_dict',
         'pypinyin.phrases_dict_large',
+        'cryptography',
+        'cryptography.fernet',
+        'cryptography.hazmat.primitives',
+        'cryptography.hazmat.backends',
     ],
     hookspath=[],
     hooksconfig={},
