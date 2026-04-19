@@ -2,8 +2,47 @@ import configparser
 import os
 import pyodbc
 
+try:
+    from cryptography.fernet import Fernet, InvalidToken
+    _CRYPTO_AVAILABLE = True
+except ImportError:
+    _CRYPTO_AVAILABLE = False
+
 
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.ini")
+KEY_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".zczj.key")
+
+
+def _get_or_create_key() -> bytes:
+    if os.path.exists(KEY_PATH):
+        with open(KEY_PATH, "rb") as f:
+            return f.read().strip()
+    key = Fernet.generate_key()
+    with open(KEY_PATH, "wb") as f:
+        f.write(key)
+    return key
+
+
+def _encrypt_pwd(text: str) -> str:
+    if not text or not _CRYPTO_AVAILABLE:
+        return text
+    try:
+        f = Fernet(_get_or_create_key())
+        return "ENC:" + f.encrypt(text.encode("utf-8")).decode("utf-8")
+    except Exception:
+        return text
+
+
+def _decrypt_pwd(stored: str) -> str:
+    if not stored:
+        return ""
+    if not _CRYPTO_AVAILABLE or not stored.startswith("ENC:"):
+        return stored
+    try:
+        f = Fernet(_get_or_create_key())
+        return f.decrypt(stored[4:].encode("utf-8")).decode("utf-8")
+    except (InvalidToken, Exception):
+        return stored
 
 
 def _conn_str(host, port, database, username, password, driver="ODBC Driver 17 for SQL Server"):
@@ -34,7 +73,7 @@ class DBManager:
             "port": int(s.get("port", 1433)),
             "database": s.get("database", ""),
             "username": s.get("username", ""),
-            "password": s.get("password", ""),
+            "password": _decrypt_pwd(s.get("password", "")),
             "driver": s.get("driver", "ODBC Driver 17 for SQL Server"),
         }
 
@@ -59,7 +98,7 @@ class DBManager:
         self.config.set("dest_db", "port", str(port))
         self.config.set("dest_db", "database", database)
         self.config.set("dest_db", "username", username)
-        self.config.set("dest_db", "password", password)
+        self.config.set("dest_db", "password", _encrypt_pwd(password))
         self.config.set("dest_db", "driver", driver)
         self._write_config()
 
@@ -79,7 +118,7 @@ class DBManager:
                     "port": int(s.get("port", 1433)),
                     "database": s.get("database", ""),
                     "username": s.get("username", ""),
-                    "password": s.get("password", ""),
+                    "password": _decrypt_pwd(s.get("password", "")),
                     "driver": s.get("driver", "ODBC Driver 17 for SQL Server"),
                     "enabled": s.getboolean("enabled", True),
                 })
@@ -102,7 +141,7 @@ class DBManager:
             self.config.set(sec, "port", str(src.get("port", 1433)))
             self.config.set(sec, "database", src["database"])
             self.config.set(sec, "username", src["username"])
-            self.config.set(sec, "password", src["password"])
+            self.config.set(sec, "password", _encrypt_pwd(src["password"]))
             self.config.set(sec, "driver", src.get("driver", "ODBC Driver 17 for SQL Server"))
             self.config.set(sec, "enabled", str(src.get("enabled", True)).lower())
         self._write_config()
@@ -126,13 +165,14 @@ class DBManager:
     # ── 管理员密码 ──────────────────────────────────────────────
 
     def verify_admin_password(self, pwd):
-        stored = self.config.get("admin", "password", fallback="admin123")
+        stored_raw = self.config.get("admin", "password", fallback="admin123")
+        stored = _decrypt_pwd(stored_raw)
         return pwd == stored
 
     def set_admin_password(self, pwd):
         if not self.config.has_section("admin"):
             self.config.add_section("admin")
-        self.config.set("admin", "password", pwd)
+        self.config.set("admin", "password", _encrypt_pwd(pwd))
         self._write_config()
 
     # ── 科室字典（从取数库读取）─────────────────────────────────
@@ -160,6 +200,50 @@ class DBManager:
         except Exception:
             pass
         return results
+
+    # ── 身份标记映射（从取数库 zd_responce_type 读取）───────────
+
+    def get_responce_type_map(self) -> dict:
+        mapping = {}
+        try:
+            for db_name, conn in self.source_connections():
+                try:
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT code, name FROM zd_responce_type")
+                    for row in cursor.fetchall():
+                        code = (row[0] or "").strip()
+                        label = (row[1] or "").strip()
+                        if code and code not in mapping:
+                            mapping[code] = label
+                except Exception:
+                    pass
+                finally:
+                    conn.close()
+        except Exception:
+            pass
+        return mapping
+
+    def get_responce_type_list(self) -> list:
+        result = []
+        seen = set()
+        try:
+            for db_name, conn in self.source_connections():
+                try:
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT code, name FROM zd_responce_type ORDER BY code")
+                    for row in cursor.fetchall():
+                        code = (row[0] or "").strip()
+                        name = (row[1] or "").strip()
+                        if code and code not in seen:
+                            seen.add(code)
+                            result.append({"code": code, "name": name})
+                except Exception:
+                    pass
+                finally:
+                    conn.close()
+        except Exception:
+            pass
+        return result
 
     # ── 通用查询 ────────────────────────────────────────────────
 

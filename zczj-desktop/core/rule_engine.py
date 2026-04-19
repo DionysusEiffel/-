@@ -62,14 +62,18 @@ def _insert_results(flag: str, rule_id: int, rows: list[dict], dest_conn):
 def _record_result(rule_id: int, flag: str, count: int, em_s, em_e, dest_conn):
     cursor = dest_conn.cursor()
     cursor.execute(
-        "INSERT INTO zczj_rule_result (id, em_s, em_e, cc, flag) VALUES (?, ?, ?, ?, ?)",
-        (rule_id, em_s, em_e, count, flag),
+        "IF EXISTS (SELECT 1 FROM zczj_rule_result WHERE id = ? AND flag = ?) "
+        "  UPDATE zczj_rule_result SET em_s=?, em_e=?, cc=?, create_time=GETDATE() WHERE id=? AND flag=? "
+        "ELSE "
+        "  INSERT INTO zczj_rule_result (id, em_s, em_e, cc, flag) VALUES (?, ?, ?, ?, ?)",
+        (rule_id, flag, em_s, em_e, count, rule_id, flag, rule_id, em_s, em_e, count, flag),
     )
 
 
 class RuleRunWorker(QThread):
     log_signal = pyqtSignal(str)
     progress_signal = pyqtSignal(int, int)
+    rule_status_signal = pyqtSignal(int, str, str)
     finished_signal = pyqtSignal(bool, str)
 
     def __init__(self, rule_ids: list[int], selected_scopes: list[str], output_folder: str, task: dict):
@@ -97,16 +101,22 @@ class RuleRunWorker(QThread):
                 )
                 if not rules:
                     self.log_signal.emit(f"[跳过] 规则 ID={rule_id} 不存在")
+                    self.rule_status_signal.emit(rule_id, "跳过", "规则不存在")
                     continue
 
                 rule = rules[0]
                 flag = str(rule["flag"]).strip()
                 rule_name = rule.get("rule_name", f"规则{flag}")
+                itype_raw = rule.get("itype") or ""
+                display_name = f"{itype_raw}-{rule_name}"
                 rule_scope = [s.strip() for s in (rule.get("scope") or "").split(",") if s.strip()]
                 exec_scopes = [s for s in self.selected_scopes if s in rule_scope]
 
+                self.rule_status_signal.emit(rule_id, "运行中", display_name)
+
                 if not exec_scopes:
-                    self.log_signal.emit(f"[跳过] {rule_name}：所选场景与规则适用范围无交集")
+                    self.log_signal.emit(f"[跳过] {display_name}：所选场景与规则适用范围无交集")
+                    self.rule_status_signal.emit(rule_id, "跳过", "范围无交集")
                     continue
 
                 sql_config = _get_sql_config(flag)
@@ -124,10 +134,10 @@ class RuleRunWorker(QThread):
                     sql_field = SQL_FIELD_MAP[scope]
                     raw_sql = sql_config.get(sql_field)
                     if not raw_sql:
-                        self.log_signal.emit(f"[警告] {rule_name} / {SCOPE_LABELS[scope]}：未配置 SQL，跳过该场景")
+                        self.log_signal.emit(f"[警告] {display_name} / {SCOPE_LABELS[scope]}：未配置 SQL，跳过该场景")
                         continue
                     sql = _substitute_params(raw_sql, params)
-                    self.log_signal.emit(f"[执行] {rule_name} / {SCOPE_LABELS[scope]} ...")
+                    self.log_signal.emit(f"[执行] {display_name} / {SCOPE_LABELS[scope]} ...")
                     scope_rows = _execute_on_sources(sql)
                     all_rows.extend(scope_rows)
 
@@ -142,15 +152,16 @@ class RuleRunWorker(QThread):
                 finally:
                     dest_conn.close()
 
-                self.log_signal.emit(f"[完成] {rule_name}：共 {len(all_rows)} 条结果")
+                self.log_signal.emit(f"[完成] {display_name}：共 {len(all_rows)} 条结果")
 
-                itype_raw = rule.get("itype") or ""
-                ok, msg = export_rule_result(rule_id, flag, task_name, f"{itype_raw}-{rule_name}", self.output_folder)
+                ok, msg = export_rule_result(rule_id, flag, task_name, display_name, self.output_folder)
                 self.log_signal.emit(f"[导出] {msg}")
+                self.rule_status_signal.emit(rule_id, "完成", f"{len(all_rows)} 条")
 
             except Exception as e:
                 msg = f"[错误] 规则 ID={rule_id}：{e}"
                 self.log_signal.emit(msg)
+                self.rule_status_signal.emit(rule_id, "失败", str(e)[:60])
                 errors.append(msg)
 
         self.progress_signal.emit(total, total)

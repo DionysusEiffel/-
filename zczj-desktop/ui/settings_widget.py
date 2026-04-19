@@ -148,7 +148,7 @@ class DestDBWidget(QGroupBox):
             self.user_edit.text().strip(),
             self.pwd_edit.text(),
         )
-        QMessageBox.information(self, "成功", "存数数据库配置已保存")
+        QMessageBox.information(self, "成功", "存数数据库配置已保存（密码已加密存储）")
 
 
 class SourceDBWidget(QGroupBox):
@@ -283,66 +283,37 @@ class ResponseTypeWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("配置 responce_type 字段在导出时的中文显示，未匹配的显示为"其他""))
-        btn_bar = QHBoxLayout()
-        btn_add = QPushButton("新增")
-        btn_add.clicked.connect(self._add_row)
-        btn_del = QPushButton("删除选中")
-        btn_del.clicked.connect(self._delete_row)
-        btn_save = QPushButton("保存")
-        btn_save.setStyleSheet("background: #27ae60; color: white;")
-        btn_save.clicked.connect(self._save)
-        btn_bar.addWidget(btn_add)
-        btn_bar.addWidget(btn_del)
-        btn_bar.addWidget(btn_save)
-        btn_bar.addStretch()
-        layout.addLayout(btn_bar)
+        layout.addWidget(QLabel(
+            "身份标记映射来源于取数库 zd_responce_type 表（只读），导出时自动转换，未匹配的显示为"其他""
+        ))
+        btn_refresh = QPushButton("刷新")
+        btn_refresh.clicked.connect(self._load)
+        layout.addWidget(btn_refresh)
+
         self.table = QTableWidget()
         self.table.setColumnCount(2)
-        self.table.setHorizontalHeaderLabels(["原始标记码", "中文名称"])
+        self.table.setHorizontalHeaderLabels(["标记码 (code)", "中文名称 (name)"])
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         layout.addWidget(self.table)
+
+        self.lbl_status = QLabel("")
+        self.lbl_status.setStyleSheet("color: #7f8c8d; font-size: 12px;")
+        layout.addWidget(self.lbl_status)
+
         self._load()
 
     def _load(self):
-        try:
-            rows = db_manager.query_dest("SELECT code, label FROM zczj_responce_type_map ORDER BY id")
-        except Exception:
-            rows = []
+        rows = db_manager.get_responce_type_list()
         self.table.setRowCount(len(rows))
         for r, row in enumerate(rows):
-            self.table.setItem(r, 0, QTableWidgetItem(row["code"] or ""))
-            self.table.setItem(r, 1, QTableWidgetItem(row["label"] or ""))
-
-    def _add_row(self):
-        row = self.table.rowCount()
-        self.table.insertRow(row)
-        self.table.setItem(row, 0, QTableWidgetItem(""))
-        self.table.setItem(row, 1, QTableWidgetItem(""))
-
-    def _delete_row(self):
-        row = self.table.currentRow()
-        if row >= 0:
-            self.table.removeRow(row)
-
-    def _save(self):
-        conn = db_manager.dest_connection()
-        try:
-            cursor = conn.cursor()
-            cursor.execute("DELETE FROM zczj_responce_type_map")
-            for r in range(self.table.rowCount()):
-                code = (self.table.item(r, 0).text() if self.table.item(r, 0) else "").strip()
-                label = (self.table.item(r, 1).text() if self.table.item(r, 1) else "").strip()
-                if code:
-                    cursor.execute("INSERT INTO zczj_responce_type_map (code, label) VALUES (?, ?)", (code, label))
-            conn.commit()
-            QMessageBox.information(self, "成功", "身份标记映射已保存")
-        except Exception as e:
-            conn.rollback()
-            QMessageBox.critical(self, "错误", f"保存失败：{e}")
-        finally:
-            conn.close()
+            self.table.setItem(r, 0, QTableWidgetItem(row.get("code", "") or ""))
+            self.table.setItem(r, 1, QTableWidgetItem(row.get("name", "") or ""))
+        if rows:
+            self.lbl_status.setText(f"共 {len(rows)} 条记录（来自取数库 zd_responce_type）")
+        else:
+            self.lbl_status.setText("未查询到数据，请确认取数库已配置且 zd_responce_type 表存在")
 
 
 class SettingsWidget(QWidget):
@@ -399,7 +370,7 @@ class SettingsWidget(QWidget):
             QMessageBox.warning(self, "失败", "新密码不能为空")
             return
         db_manager.set_admin_password(self.new_pwd.text())
-        QMessageBox.information(self, "成功", "密码已修改")
+        QMessageBox.information(self, "成功", "密码已修改并加密存储")
         self.old_pwd.clear()
         self.new_pwd.clear()
         self.new_pwd2.clear()

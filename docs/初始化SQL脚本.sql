@@ -55,13 +55,17 @@ CREATE TABLE zczj_rule_sql_config
 );
 GO
 
--- 5. 身份标记映射表
-IF NOT EXISTS (SELECT 1 FROM sysobjects WHERE name='zczj_responce_type_map' AND xtype='U')
-CREATE TABLE zczj_responce_type_map
+-- 5. 规则运行结果记录表
+IF NOT EXISTS (SELECT 1 FROM sysobjects WHERE name='zczj_rule_result' AND xtype='U')
+CREATE TABLE zczj_rule_result
 (
-    id    INT           NOT NULL IDENTITY(1,1) CONSTRAINT PK_zczj_responce_type_map PRIMARY KEY,
-    code  NVARCHAR(10)  NOT NULL UNIQUE,
-    label NVARCHAR(50)  NOT NULL
+    id          INT          NOT NULL,
+    em_s        DATETIME     NULL,
+    em_e        DATETIME     NULL,
+    cc          DECIMAL(18)  NULL,
+    create_time DATETIME     DEFAULT GETDATE(),
+    flag        VARCHAR(2)   NULL,
+    CONSTRAINT PK_zczj_rule_result PRIMARY KEY (id, flag)
 );
 GO
 
@@ -122,17 +126,9 @@ BEGIN
 END
 GO
 
--- 8. 初始化身份标记映射
-IF NOT EXISTS (SELECT 1 FROM zczj_responce_type_map)
-BEGIN
-    INSERT INTO zczj_responce_type_map (code, label) VALUES
-    ('YB', N'本地'),
-    ('Y1', N'省异地'),
-    ('Y3', N'跨省异地'),
-    ('01', N'自费'),
-    ('GB', N'干保');
-END
-GO
+-- 注意：身份标记映射（responce_type）已改为直接读取取数库中的 zd_responce_type 表
+-- 表结构：code char(2), name varchar(16), py_code char(8), d_code char(8), responce_group char(2)
+-- 无需在存数库中维护 zczj_responce_type_map 表
 
 PRINT N'初始化完成';
 GO

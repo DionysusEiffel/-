@@ -12,6 +12,7 @@ from core.import_manager import (
     import_item_lib, import_price_lib,
     generate_item_template, generate_price_template
 )
+from core.export_manager import export_rule_config
 from core.pinyin_util import match_pinyin
 
 
@@ -348,12 +349,20 @@ class RuleConfigWidget(QWidget):
         self.btn_add_branch = QPushButton("+ 添加规则分支")
         self.btn_add_branch.setEnabled(False)
         self.btn_add_branch.clicked.connect(self._add_branch)
+
+        self.btn_export = QPushButton("导出规则配置")
+        self.btn_export.setEnabled(False)
+        self.btn_export.setStyleSheet("background: #8e44ad; color: white; padding: 4px 16px;")
+        self.btn_export.clicked.connect(self._export_rule_config)
+
         self.btn_save = QPushButton("保存规则")
         self.btn_save.setEnabled(False)
         self.btn_save.setStyleSheet("background: #27ae60; color: white; padding: 4px 16px;")
         self.btn_save.clicked.connect(self._save_rules)
+
         branch_bar.addWidget(self.btn_add_branch)
         branch_bar.addStretch()
+        branch_bar.addWidget(self.btn_export)
         branch_bar.addWidget(self.btn_save)
         right_layout.addLayout(branch_bar)
 
@@ -424,6 +433,7 @@ class RuleConfigWidget(QWidget):
         self.right_title.setText(f"条目：[{item['domain']}-{item['domain_seq']}] {str(item['problem'])[:40]}")
         self.btn_add_branch.setEnabled(True)
         self.btn_save.setEnabled(True)
+        self.btn_export.setEnabled(True)
         self._load_branches()
 
     def _load_branches(self):
@@ -515,6 +525,20 @@ class RuleConfigWidget(QWidget):
             QMessageBox.critical(self, "错误", f"保存规则失败：{e}")
         finally:
             conn.close()
+
+    def _export_rule_config(self):
+        if not self._current_item:
+            QMessageBox.warning(self, "提示", "请先选择一个条目")
+            return
+        branches = [p.get_data() for p in self._branch_panels]
+        folder = QFileDialog.getExistingDirectory(self, "选择导出文件夹")
+        if not folder:
+            return
+        ok, msg = export_rule_config(self._current_item, branches, folder)
+        if ok:
+            QMessageBox.information(self, "导出成功", msg)
+        else:
+            QMessageBox.critical(self, "导出失败", msg)
 
     def _download_item_tpl(self):
         path, _ = QFileDialog.getSaveFileName(self, "保存条目库模板", "条目库模板.xlsx", "Excel (*.xlsx)")
